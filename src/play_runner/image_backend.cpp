@@ -12,8 +12,8 @@ namespace play_runner {
     namespace {
 
         struct Point {
-                int x;
-                int y;
+            int x;
+            int y;
         };
 
         void FloodFill(
@@ -246,8 +246,8 @@ namespace play_runner {
         std::vector<std::uint8_t> visited(static_cast<std::size_t>(total), 0);
 
         struct Region {
-                int area;
-                Rect rect;
+            int area;
+            Rect rect;
         };
         std::vector<Region> regions;
         regions.reserve(32);

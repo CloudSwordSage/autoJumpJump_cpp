@@ -32,7 +32,8 @@ namespace play_runner {
                     cv::imread(template_file.string(), cv::IMREAD_GRAYSCALE);
                 if (templ.empty()) {
                     Logger::Instance().Warn(
-                        "Fail template file not found: " + template_file.string()
+                        "Fail template file not found: " +
+                        template_file.string()
                     );
                     continue;
                 }
@@ -172,7 +173,8 @@ namespace play_runner {
                                   (kFailScoreLogPrecision / 2.0);
             if (should_log) {
                 std::ostringstream score_oss;
-                score_oss << std::fixed << std::setprecision(3) << rounded_score;
+                score_oss << std::fixed << std::setprecision(3)
+                          << rounded_score;
                 Logger::Instance().Warn(
                     "Fail detected! Match score: " + score_oss.str() + " at (" +
                     std::to_string(out.match.match_x) + ", " +
@@ -199,4 +201,3 @@ namespace play_runner {
     }
 
 } // namespace play_runner
-

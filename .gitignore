@@ -5,6 +5,7 @@
 build/
 build*/
 dist/
+logs/
 third_party/
 tmp/
 python/

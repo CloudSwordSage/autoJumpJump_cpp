@@ -233,16 +233,16 @@ namespace play_runner {
             PeekMessage(&msg, nullptr, 0, 0, PM_NOREMOVE);
 
             struct PendingJumpSample {
-                    bool active = false;
-                    bool wait_press_done = false;
-                    bool seen_movement = false;
-                    std::uint64_t press_task_id = 0;
-                    int start_foot_x = -1;
-                    int start_foot_y = -1;
-                    double a_distance = 0.0;
-                    double press_duration_ms = 0.0;
-                    double forward_x = 0.0;
-                    double forward_y = 0.0;
+                bool active = false;
+                bool wait_press_done = false;
+                bool seen_movement = false;
+                std::uint64_t press_task_id = 0;
+                int start_foot_x = -1;
+                int start_foot_y = -1;
+                double a_distance = 0.0;
+                double press_duration_ms = 0.0;
+                double forward_x = 0.0;
+                double forward_y = 0.0;
             };
 
             PendingJumpSample pending_jump{};
@@ -307,12 +307,15 @@ namespace play_runner {
                     }
                     InitDebugWindow(monitor_title, true, monitor_scale);
                     SetOverlayVisible(true);
-                } else if (!config.display.enable_monitor_window &&
-                           monitor_enabled) {
+                } else if (
+                    !config.display.enable_monitor_window && monitor_enabled
+                ) {
                     monitor_enabled = false;
                     ShutdownDebugWindow();
-                } else if (monitor_title != config.capture.window_title &&
-                           config.display.enable_monitor_window) {
+                } else if (
+                    monitor_title != config.capture.window_title &&
+                    config.display.enable_monitor_window
+                ) {
                     monitor_title = config.capture.window_title;
                     if (monitor_title.empty()) {
                         monitor_title = "Real-time Monitor";

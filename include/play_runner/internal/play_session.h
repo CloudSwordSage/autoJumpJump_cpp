@@ -10,16 +10,16 @@ namespace play_runner {
 
     class PlaySession {
         public:
-            PlaySession(
-                std::shared_ptr<ConfigUiState> ui_state,
-                const WindowInfo & target_window
-            );
+        PlaySession(
+            std::shared_ptr<ConfigUiState> ui_state,
+            const WindowInfo & target_window
+        );
 
-            int Run();
+        int Run();
 
         private:
-            std::shared_ptr<ConfigUiState> ui_state_;
-            WindowInfo window_;
+        std::shared_ptr<ConfigUiState> ui_state_;
+        WindowInfo window_;
     };
 
 } // namespace play_runner

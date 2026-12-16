@@ -9,12 +9,12 @@ namespace play_runner {
 
     class PlayRunner {
         public:
-            PlayRunner();
+        PlayRunner();
 
-            int Run();
+        int Run();
 
         private:
-            std::shared_ptr<ConfigUiState> ui_state_;
+        std::shared_ptr<ConfigUiState> ui_state_;
     };
 
 } // namespace play_runner

@@ -22,16 +22,16 @@ namespace play_runner {
     namespace {
 
         struct SamplePair {
-                double x;
-                double y;
+            double x;
+            double y;
         };
 
         struct PrefixSums {
-                std::vector<double> sum_x;
-                std::vector<double> sum_y;
-                std::vector<double> sum_xx;
-                std::vector<double> sum_xy;
-                std::vector<double> sum_yy;
+            std::vector<double> sum_x;
+            std::vector<double> sum_y;
+            std::vector<double> sum_xx;
+            std::vector<double> sum_xy;
+            std::vector<double> sum_yy;
         };
 
         PrefixSums BuildPrefixSums(
@@ -66,9 +66,9 @@ namespace play_runner {
         }
 
         struct FitResult {
-                double a;
-                double b;
-                double rss;
+            double a;
+            double b;
+            double rss;
         };
 
         FitResult FitInterval(const PrefixSums & sums, int start, int end) {
@@ -256,160 +256,153 @@ namespace play_runner {
 
     class JumpAdaptiveFitter::Impl {
         public:
-            Impl(
-                std::shared_ptr<ConfigUiState> ui_state,
-                std::string config_path
-            )
-                : ui_state_(std::move(ui_state)),
-                  config_path_(std::move(config_path)) {
-                worker_ = std::thread([this]() { WorkerLoop(); });
+        Impl(std::shared_ptr<ConfigUiState> ui_state, std::string config_path)
+            : ui_state_(std::move(ui_state)),
+              config_path_(std::move(config_path)) {
+            worker_ = std::thread([this]() { WorkerLoop(); });
+        }
+
+        ~Impl() {
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                stop_ = true;
+                dirty_ = true;
+            }
+            cv_.notify_all();
+            if (worker_.joinable()) {
+                worker_.join();
+            }
+        }
+
+        void PushSample(double x, double y) {
+            AppConfig config = ui_state_->GetConfigSnapshot();
+            const int history_size = config.jump.params.history_size;
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                samples_.push_back(SamplePair{x, y});
+                while (history_size > 0 &&
+                       static_cast<int>(samples_.size()) > history_size) {
+                    samples_.pop_front();
+                }
+                dirty_ = true;
+            }
+            cv_.notify_one();
+        }
+
+        void DiscardRecent(int count) {
+            if (count <= 0) {
+                return;
+            }
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                while (!samples_.empty() && count > 0) {
+                    samples_.pop_back();
+                    count -= 1;
+                }
+                dirty_ = true;
+            }
+            cv_.notify_one();
+        }
+
+        bool ExportSamplesCsv() {
+            std::vector<SamplePair> snapshot;
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                snapshot.assign(samples_.begin(), samples_.end());
+            }
+            std::filesystem::path config_path(config_path_);
+            std::filesystem::path base =
+                config_path.has_parent_path()
+                    ? config_path.parent_path().parent_path()
+                    : std::filesystem::current_path();
+            std::filesystem::path out_path = base / "logs" / "jump_samples.csv";
+            try {
+                if (out_path.has_parent_path()) {
+                    std::filesystem::create_directories(out_path.parent_path());
+                }
+            } catch (...) {
             }
 
-            ~Impl() {
-                {
-                    std::lock_guard<std::mutex> lock(mutex_);
-                    stop_ = true;
-                    dirty_ = true;
-                }
-                cv_.notify_all();
-                if (worker_.joinable()) {
-                    worker_.join();
-                }
+            std::ofstream out(out_path);
+            if (!out.is_open()) {
+                return false;
             }
-
-            void PushSample(double x, double y) {
-                AppConfig config = ui_state_->GetConfigSnapshot();
-                const int history_size = config.jump.params.history_size;
-                {
-                    std::lock_guard<std::mutex> lock(mutex_);
-                    samples_.push_back(SamplePair{x, y});
-                    while (history_size > 0 &&
-                           static_cast<int>(samples_.size()) > history_size) {
-                        samples_.pop_front();
-                    }
-                    dirty_ = true;
-                }
-                cv_.notify_one();
+            out << "x,y\n";
+            for (const auto & s : snapshot) {
+                out << s.x << "," << s.y << "\n";
             }
-
-            void DiscardRecent(int count) {
-                if (count <= 0) {
-                    return;
-                }
-                {
-                    std::lock_guard<std::mutex> lock(mutex_);
-                    while (!samples_.empty() && count > 0) {
-                        samples_.pop_back();
-                        count -= 1;
-                    }
-                    dirty_ = true;
-                }
-                cv_.notify_one();
-            }
-
-            bool ExportSamplesCsv() {
-                std::vector<SamplePair> snapshot;
-                {
-                    std::lock_guard<std::mutex> lock(mutex_);
-                    snapshot.assign(samples_.begin(), samples_.end());
-                }
-                std::filesystem::path config_path(config_path_);
-                std::filesystem::path base =
-                    config_path.has_parent_path()
-                        ? config_path.parent_path().parent_path()
-                        : std::filesystem::current_path();
-                std::filesystem::path out_path =
-                    base / "logs" / "jump_samples.csv";
-                try {
-                    if (out_path.has_parent_path()) {
-                        std::filesystem::create_directories(
-                            out_path.parent_path()
-                        );
-                    }
-                } catch (...) {
-                }
-
-                std::ofstream out(out_path);
-                if (!out.is_open()) {
-                    return false;
-                }
-                out << "x,y\n";
-                for (const auto & s : snapshot) {
-                    out << s.x << "," << s.y << "\n";
-                }
-                return true;
-            }
+            return true;
+        }
 
         private:
-            void WorkerLoop() {
-                while (true) {
-                    std::vector<SamplePair> snapshot;
-                    {
-                        std::unique_lock<std::mutex> lock(mutex_);
-                        cv_.wait(lock, [&]() { return stop_ || dirty_; });
-                        if (stop_) {
-                            return;
-                        }
-                        dirty_ = false;
-                        snapshot.assign(samples_.begin(), samples_.end());
+        void WorkerLoop() {
+            while (true) {
+                std::vector<SamplePair> snapshot;
+                {
+                    std::unique_lock<std::mutex> lock(mutex_);
+                    cv_.wait(lock, [&]() { return stop_ || dirty_; });
+                    if (stop_) {
+                        return;
                     }
+                    dirty_ = false;
+                    snapshot.assign(samples_.begin(), samples_.end());
+                }
 
-                    AppConfig config = ui_state_->GetConfigSnapshot();
-                    if (!config.jump.enable_adaptive_adjustment) {
-                        continue;
+                AppConfig config = ui_state_->GetConfigSnapshot();
+                if (!config.jump.enable_adaptive_adjustment) {
+                    continue;
+                }
+                const int max_segments = config.jump.params.max_segments;
+                const int min_len = config.jump.params.min_len;
+
+                std::sort(
+                    snapshot.begin(),
+                    snapshot.end(),
+                    [](const SamplePair & left, const SamplePair & right) {
+                        return left.x < right.x;
                     }
-                    const int max_segments = config.jump.params.max_segments;
-                    const int min_len = config.jump.params.min_len;
+                );
 
-                    std::sort(
-                        snapshot.begin(),
-                        snapshot.end(),
-                        [](const SamplePair & left, const SamplePair & right) {
-                            return left.x < right.x;
-                        }
-                    );
+                std::vector<JumpSegment> new_segments;
+                int best_k = 1;
+                if (!ComputeSegments(
+                        snapshot,
+                        max_segments,
+                        min_len,
+                        new_segments,
+                        best_k
+                    )) {
+                    continue;
+                }
 
-                    std::vector<JumpSegment> new_segments;
-                    int best_k = 1;
-                    if (!ComputeSegments(
-                            snapshot,
-                            max_segments,
-                            min_len,
-                            new_segments,
-                            best_k
-                        )) {
-                        continue;
-                    }
+                Logger::Instance().Info(
+                    std::string("Adaptive fit: segments=") +
+                    std::to_string(static_cast<int>(new_segments.size())) +
+                    ", best_split=" + std::to_string(best_k) + ", samples=" +
+                    std::to_string(static_cast<int>(snapshot.size()))
+                );
 
+                AppConfig updated = ui_state_->GetConfigSnapshot();
+                updated.jump.params.segments = std::move(new_segments);
+                updated.jump.params.best_split = best_k;
+                ui_state_->ApplyConfig(updated);
+                if (!SaveConfig(config_path_, updated)) {
                     Logger::Instance().Info(
-                        std::string("Adaptive fit: segments=") +
-                        std::to_string(static_cast<int>(new_segments.size())) +
-                        ", best_split=" + std::to_string(best_k) +
-                        ", samples=" +
-                        std::to_string(static_cast<int>(snapshot.size()))
+                        "Failed to save updated jump_params"
                     );
-
-                    AppConfig updated = ui_state_->GetConfigSnapshot();
-                    updated.jump.params.segments = std::move(new_segments);
-                    updated.jump.params.best_split = best_k;
-                    ui_state_->ApplyConfig(updated);
-                    if (!SaveConfig(config_path_, updated)) {
-                        Logger::Instance().Info(
-                            "Failed to save updated jump_params"
-                        );
-                    }
                 }
             }
+        }
 
-            std::shared_ptr<ConfigUiState> ui_state_;
-            std::string config_path_;
+        std::shared_ptr<ConfigUiState> ui_state_;
+        std::string config_path_;
 
-            std::mutex mutex_;
-            std::condition_variable cv_;
-            std::deque<SamplePair> samples_;
-            bool stop_ = false;
-            bool dirty_ = false;
-            std::thread worker_;
+        std::mutex mutex_;
+        std::condition_variable cv_;
+        std::deque<SamplePair> samples_;
+        bool stop_ = false;
+        bool dirty_ = false;
+        std::thread worker_;
     };
 
     JumpAdaptiveFitter::JumpAdaptiveFitter(

@@ -1,0 +1,18 @@
+CompileFlags:
+  CompilationDatabase: build/gcc-release
+  Compiler: clang++
+  Add:
+    - '-xc++'
+    - '-std=c++17'
+    - '-nostdinc'
+    - '-nostdinc++'
+    - '-isystem'
+    - 'D:/msys64/ucrt64/include/c++/16.2.0'
+    - '-isystem'
+    - 'D:/msys64/ucrt64/include/c++/16.2.0/x86_64-w64-mingw32'
+    - '-isystem'
+    - 'D:/msys64/ucrt64/include/c++/16.2.0/backward'
+    - '-isystem'
+    - 'D:/msys64/ucrt64/lib/clang/23/include'
+    - '-isystem'
+    - 'D:/msys64/ucrt64/include'

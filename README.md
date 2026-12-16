@@ -31,25 +31,31 @@
 
 ```
 autoJumpJump/
+├── .clang-format          # 代码格式化配置
+├── .clangd                # clangd 配置
+├── CMakeLists.txt         # CMake 构建配置
+├── CMakePresets.json      # Ninja Presets（gcc-debug / gcc-release）
 ├── include/               # 头文件
 │   └── play_runner/       # 核心模块头文件
+│       └── internal/      # 模块内部头文件
 ├── src/                   # 源代码
 │   ├── play_runner/       # 核心模块实现
+│   │   └── internal/      # 内部模块实现
 │   └── main.cpp           # 程序入口
 ├── config/                # 配置文件
 │   └── play_runner.json   # 运行时配置（检测/几何/跳跃/自适应）
 ├── models/                # 模型文件
 │   └── yolo11n_last.onnx  # YOLO 检测模型（ONNX）
 ├── scripts/               # 脚本工具（依赖获取、打包等）
-├── build/                 # 构建输出目录
+├── build/                 # 构建输出目录（build/gcc-debug、build/gcc-release）
 ├── dist/                  # 发布目录（exe + dll）
 ├── logs/                  # 日志目录
-├── imgui/                 # ImGui 库目录
 └── third_party/           # 第三方依赖
     ├── eigen/
+    ├── imgui/             # ImGui 子模块
+    ├── nlohmann/
     ├── onnxruntime/
-    ├── opencv/
-    └── nlohmann/
+    └── opencv/
 ```
 
 ## 快速开始
@@ -84,16 +90,15 @@ cd scripts
 - OpenCV 4.13.0（MinGW 静态库或等价形式）
 - nlohmann/json 头文件
 
-### 构建（MSYS2 UCRT64）
+### 构建（MSYS2 UCRT64 + Ninja Presets）
 
 ```bash
-mkdir build
-cd build
-cmake .. -G "MSYS Makefiles" -DCMAKE_BUILD_TYPE=Release
-cmake --build . --config Release
+git submodule update --init --recursive
+cmake --preset gcc-release
+cmake --build --preset gcc-release
 ```
 
-构建完成后，产物与依赖会被复制到 `dist/`。
+调试构建使用 `gcc-debug` 预设。构建完成后，产物与依赖会被复制到 `dist/`。
 
 ### 运行
 

@@ -314,7 +314,11 @@ namespace play_runner {
         auto have_title_name_it = j.find("have_title_name");
         if (have_title_name_it != j.end() && !have_title_name_it->is_null()) {
             has_have_title_name = true;
-            AssignIfPresent(j, "have_title_name", config.capture.have_title_name);
+            AssignIfPresent(
+                j,
+                "have_title_name",
+                config.capture.have_title_name
+            );
         }
         if (!has_have_title_name) {
             AssignIfPresent(j, "process_name", config.capture.have_title_name);

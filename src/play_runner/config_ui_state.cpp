@@ -89,7 +89,9 @@ namespace play_runner {
         return id;
     }
 
-    bool ConfigUiState::ConsumeFootCalibrationRequest(std::uint64_t & out_request_id) {
+    bool ConfigUiState::ConsumeFootCalibrationRequest(
+        std::uint64_t & out_request_id
+    ) {
         std::uint64_t req = foot_calib_request_id_.load();
         std::uint64_t consumed = foot_calib_consumed_request_id_.load();
         if (req == 0 || req == consumed) {

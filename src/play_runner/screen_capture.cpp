@@ -106,8 +106,8 @@ namespace play_runner {
         }
 
         struct WindowEnumContext {
-                std::unordered_map<unsigned long, std::string> * process_names;
-                std::vector<WindowInfo> * windows;
+            std::unordered_map<unsigned long, std::string> * process_names;
+            std::vector<WindowInfo> * windows;
         };
 
         BOOL CALLBACK EnumWindowsProc(HWND hwnd, LPARAM lparam) {

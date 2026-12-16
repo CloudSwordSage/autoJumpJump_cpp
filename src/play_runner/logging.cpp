@@ -34,26 +34,26 @@ namespace play_runner {
     } // namespace
 
     struct Logger::Impl {
-            std::mutex mutex;
-            std::ofstream file_stream;
-            std::string file_path;
-            LogLevel level;
-            std::uint64_t seq;
-            std::deque<Logger::Entry> entries;
-            std::size_t max_entries;
+        std::mutex mutex;
+        std::ofstream file_stream;
+        std::string file_path;
+        LogLevel level;
+        std::uint64_t seq;
+        std::deque<Logger::Entry> entries;
+        std::size_t max_entries;
 
-            Impl() : level(LogLevel::Info), seq(0), max_entries(5000) {
-                try {
-                    std::filesystem::create_directories("logs");
-                } catch (...) {
-                }
+        Impl() : level(LogLevel::Info), seq(0), max_entries(5000) {
+            try {
+                std::filesystem::create_directories("logs");
+            } catch (...) {
             }
+        }
 
-            ~Impl() {
-                if (file_stream.is_open()) {
-                    file_stream.close();
-                }
+        ~Impl() {
+            if (file_stream.is_open()) {
+                file_stream.close();
             }
+        }
     };
 
     Logger::Logger() : impl_(std::make_unique<Impl>()) {

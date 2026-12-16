@@ -97,28 +97,27 @@ namespace play_runner {
 
         class ScopedImGuiDisabled {
             public:
-                explicit ScopedImGuiDisabled(bool disabled)
-                    : disabled_(disabled) {
-                    if (!disabled_) {
-                        return;
-                    }
-                    ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
-                    ImGui::PushStyleVar(
-                        ImGuiStyleVar_Alpha,
-                        ImGui::GetStyle().Alpha * 0.5f
-                    );
+            explicit ScopedImGuiDisabled(bool disabled) : disabled_(disabled) {
+                if (!disabled_) {
+                    return;
                 }
+                ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+                ImGui::PushStyleVar(
+                    ImGuiStyleVar_Alpha,
+                    ImGui::GetStyle().Alpha * 0.5f
+                );
+            }
 
-                ~ScopedImGuiDisabled() {
-                    if (!disabled_) {
-                        return;
-                    }
-                    ImGui::PopStyleVar();
-                    ImGui::PopItemFlag();
+            ~ScopedImGuiDisabled() {
+                if (!disabled_) {
+                    return;
                 }
+                ImGui::PopStyleVar();
+                ImGui::PopItemFlag();
+            }
 
             private:
-                bool disabled_;
+            bool disabled_;
         };
 
         ImU32 ToColorU32(unsigned int rgba) {
@@ -562,8 +561,7 @@ namespace play_runner {
                     ImGui::SameLine();
                     if (ImGui::Button("删除")) {
                         working_config_.capture.skip_title_names.erase(
-                            working_config_.capture.skip_title_names.begin() +
-                            i
+                            working_config_.capture.skip_title_names.begin() + i
                         );
                         ImGui::PopID();
                         break;

@@ -9,21 +9,21 @@
 namespace play_runner {
 
     struct WindowInfo {
-            std::string title;
-            std::string class_name;
-            std::string process_name;
-            unsigned long process_id;
-            RECT rect;
-            std::uint64_t handle;
+        std::string title;
+        std::string class_name;
+        std::string process_name;
+        unsigned long process_id;
+        RECT rect;
+        std::uint64_t handle;
     };
 
     struct CapturedFrame {
-            int width;
-            int height;
-            double dpi_scale_x;
-            double dpi_scale_y;
-            RECT window_rect;
-            std::vector<std::uint8_t> bgra;
+        int width;
+        int height;
+        double dpi_scale_x;
+        double dpi_scale_y;
+        RECT window_rect;
+        std::vector<std::uint8_t> bgra;
     };
 
     std::vector<WindowInfo> EnumerateWindows();

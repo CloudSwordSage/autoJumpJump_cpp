@@ -18,11 +18,11 @@ namespace play_runner {
         enum class MouseButton { Left, Right };
 
         struct LongPressTask {
-                std::uint64_t id;
-                MouseButton button;
-                int x;
-                int y;
-                int duration_ms;
+            std::uint64_t id;
+            MouseButton button;
+            int x;
+            int y;
+            int duration_ms;
         };
 
         void NormalizeToVirtualDesktop(
@@ -245,7 +245,11 @@ namespace play_runner {
         return RightLongPressAt(cursor.x, cursor.y, duration_ms);
     }
 
-    std::uint64_t InputControl::RightLongPressAt(int x, int y, int duration_ms) {
+    std::uint64_t InputControl::RightLongPressAt(
+        int x,
+        int y,
+        int duration_ms
+    ) {
         if (duration_ms < 0) {
             throw std::invalid_argument("duration_ms must be non-negative");
         }

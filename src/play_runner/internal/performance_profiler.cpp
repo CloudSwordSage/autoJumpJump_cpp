@@ -38,9 +38,10 @@ namespace play_runner {
         auto & data = timings_[name];
         if (data.is_running) {
             auto end_time = std::chrono::steady_clock::now();
-            auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
-                end_time - data.last_start
-            );
+            auto duration =
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    end_time - data.last_start
+                );
             data.total_time += duration;
             data.call_count++;
             data.is_running = false;
@@ -55,7 +56,8 @@ namespace play_runner {
         Logger::Instance().Info("=== Performance Stats ===");
         for (const auto & [name, data] : timings_) {
             if (data.call_count > 0) {
-                double avg_ms = (data.total_time.count() / 1000.0) / data.call_count;
+                double avg_ms =
+                    (data.total_time.count() / 1000.0) / data.call_count;
                 double total_ms = data.total_time.count() / 1000.0;
                 double freq_hz = data.call_count / (total_ms / 1000.0);
 
